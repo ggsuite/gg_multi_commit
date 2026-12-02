@@ -131,6 +131,31 @@ void main() {
       expect(messages.last, '\nAll repos can be committed\n');
     });
 
+    test('checks a git repo without a manifest next to the packages', () async {
+      // A Helm chart: a git repo, but no pubspec.yaml and no package.json.
+      final helm = Directory(path.join(ticketDir.path, 'helm'))..createSync();
+      Directory(path.join(helm.path, '.git')).createSync();
+      final checked = <String>[];
+      final runner = CommandRunner<void>('test', 'can commit ticket')
+        ..addCommand(
+          CanCommitCommand(
+            ggLog: ggLog,
+            // The real localizer: it must not look for references in helm.
+            ticketLocalizer: TicketLocalizer(ggLog: ggLog),
+            ggCanCommit: mockCanCommit((invocation) async {
+              final dir = invocation.namedArguments[#directory] as Directory;
+              checked.add(path.basename(dir.path));
+            }),
+            ggDidCommit: mockDidCommit(true),
+          ),
+        );
+
+      await runner.run(['commit', '--input', ticketDir.path]);
+
+      expect(checked, unorderedEquals(['A', 'B', 'helm']));
+      expect(messages.last, '\nAll repos committed\n');
+    });
+
     test('reports »committed« when every repo is committed already', () async {
       final runner = CommandRunner<void>('test', 'can commit ticket')
         ..addCommand(

@@ -383,7 +383,12 @@ class DoPushCommand extends DirCommand<void> {
     // changed something — name the commit after what actually ran. Whether
     // the upgrade crossed majors is decided per repository: the flag when it
     // was given, else the repository's .gg/gg_rc.
-    String messageFor(Directory repoDir) {
+    String messageFor(Node repo) {
+      final repoDir = repo.directory;
+      // Nothing resolves in a repo without a manifest: gg's files changed.
+      if (repo.isGitOnly) {
+        return ggUpdatedFilesCommitMessage;
+      }
       if (!upgrade) {
         return '${gg.ggCommitPrefix}dart pub get';
       }
@@ -426,7 +431,7 @@ class DoPushCommand extends DirCommand<void> {
         await _systemCommit.commit(
           directory: repoDir,
           ggLog: ggLog,
-          message: messageFor(repoDir),
+          message: messageFor(nodes[index]),
           userCommitMessage: gg.readTicketDescriptionForRepo,
           // The upgrade tightened the constraints in pubspec.yaml, so the
           // recorded »everything is committed« hash is stale — and

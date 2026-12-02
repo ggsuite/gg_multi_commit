@@ -259,6 +259,7 @@ void main() {
     TicketLocalizer? ticketLocalizer,
     CanCommitCommand? canCommit,
     AddReposBetween? addReposBetween,
+    SortedProcessingList? sortedProcessingList,
   }) {
     final git = MockProcessRunner();
     stubBaseGit(git);
@@ -326,9 +327,9 @@ void main() {
       ),
     ).thenAnswer((_) async => 'main');
 
-    final sortedProcessingList = MockSortedProcessingList();
+    final mockList = MockSortedProcessingList();
     when(
-      () => sortedProcessingList.get(
+      () => mockList.get(
         directory: any(named: 'directory'),
         ggLog: any(named: 'ggLog'),
       ),
@@ -361,7 +362,7 @@ void main() {
       isCommitted: isCommitted,
       upgradeDependencies: upgradeDeps,
       canCommit: canCommit ?? canCommitCmd,
-      sortedProcessingList: sortedProcessingList,
+      sortedProcessingList: sortedProcessingList ?? mockList,
       processRunner: git.call,
       mainBranch: mainBranch,
       ticketState: ticketState,
@@ -1518,6 +1519,70 @@ void main() {
           stateKey: any(named: 'stateKey'),
         ),
       ).called(1);
+    });
+
+    test('pushes a git repo without a manifest next to the packages', () async {
+      // A Helm chart: a git repo, but no pubspec.yaml and no package.json.
+      final helm = Directory(path.join(ticketDir.path, 'helm'))..createSync();
+      Directory(path.join(helm.path, '.git')).createSync();
+      final bed = makeCommand(
+        sortedProcessingList: SortedProcessingList(ggLog: ggLog),
+        ticketLocalizer: TicketLocalizer(ggLog: ggLog),
+      );
+
+      // Phase 1 sees clean repos; in the commit phase the check state gg
+      // wrote leaves helm uncommitted.
+      final calls = <String, int>{};
+      when(
+        () => bed.isCommitted.get(
+          directory: any(named: 'directory'),
+          ggLog: any(named: 'ggLog'),
+        ),
+      ).thenAnswer((invocation) async {
+        final directory = invocation.namedArguments[#directory] as Directory;
+        final name = path.basename(directory.path);
+        final n = calls[name] = (calls[name] ?? 0) + 1;
+        return !(name == 'helm' && n > 1);
+      });
+
+      await runner(bed.command)
+          .run(['push', '--input', ticketDir.path, '--no-upgrade']);
+
+      // No dependency resolution in helm ...
+      final resolved = verify(
+        () => bed.git('dart', [
+          'pub',
+          'get',
+        ], workingDirectory: captureAny(named: 'workingDirectory')),
+      ).captured;
+      expect(resolved.map((dir) => path.basename(dir as String)), ['A', 'B']);
+
+      // ... and no commit named after one.
+      verify(
+        () => bed.systemCommit.commit(
+          directory: any(
+            named: 'directory',
+            that: predicate<Directory>((d) => d.path == helm.path),
+          ),
+          ggLog: any(named: 'ggLog'),
+          message: '#gg: updated gg files',
+          userCommitMessage: any(named: 'userCommitMessage'),
+          stateKey: gg.GgState.doCommitKey,
+        ),
+      ).called(1);
+
+      // helm is pushed like every other repo.
+      final pushed = verify(
+        () => bed.ggDoPush.exec(
+          directory: captureAny(named: 'directory'),
+          ggLog: any(named: 'ggLog'),
+          force: any(named: 'force'),
+        ),
+      ).captured;
+      expect(
+        pushed.map((dir) => path.basename((dir as Directory).path)),
+        containsAll(['A', 'B', 'helm']),
+      );
     });
 
     test('commits upgrade changes as a »#gg:« system commit — only in repos '

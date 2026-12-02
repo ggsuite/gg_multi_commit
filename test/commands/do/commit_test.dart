@@ -240,6 +240,43 @@ void main() {
       expect(seen['b'], {'commits': <String>[], 'dirty': <String>[]});
     });
 
+    test(
+      'commits a git repo without a manifest next to the packages',
+      () async {
+        final sampleTicket = await createSampleTicket(tempDir);
+        await addDependency(sampleRepo(sampleTicket, 'a'), 'b');
+        // A Helm chart: a git repo, but no pubspec.yaml and no package.json.
+        final helm = Directory(path.join(sampleTicket.path, 'helm'))
+          ..createSync();
+        File(path.join(helm.path, 'Chart.yaml')).writeAsStringSync('name: h');
+        for (final args in [
+          ['init', '-q', '-b', 'main'],
+          ['config', 'user.email', 'test@example.com'],
+          ['config', 'user.name', 'Test'],
+          ['add', '.'],
+          ['commit', '-q', '-m', 'Initial commit'],
+        ]) {
+          await runGit(helm, args);
+        }
+        final committed = <String>[];
+
+        await runCommand(
+          command(
+            ggDoCommit: stubDoCommit(
+              (repo) => committed.add(path.basename(repo.path)),
+            ),
+          ),
+          sampleTicket,
+          ['-m', 'Use b'],
+        );
+
+        expect(messages, contains('✓ Localized the references of a'));
+        expect(committed, unorderedEquals(['a', 'b', 'helm']));
+        expect(await dirtyFiles(helm), isEmpty);
+        expect(messages.last, '\nAll repos committed\n');
+      },
+    );
+
     test('commits and warns once when a repo is missing between the '
         'ticket repos', () async {
       // a reaches its ticket sibling b only through the ocean's c, and the
