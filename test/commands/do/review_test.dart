@@ -167,6 +167,7 @@ void main() {
     int increment = 0,
     bool canOfferToOpen = false,
     OpenInBrowser? openInBrowser,
+    Set<String> gitOnly = const <String>{},
   }) {
     final canReview = MockCanReviewCommand();
     when(
@@ -216,7 +217,9 @@ void main() {
           Node(
             name: name,
             directory: Directory(path.join(ticketDir.path, name)),
-            manifest: DartPackageManifest(pubspec: Pubspec(name)),
+            manifest: gitOnly.contains(name)
+                ? GitOnlyPackageManifest.example(name: name)
+                : DartPackageManifest(pubspec: Pubspec(name)),
           ),
       ],
     );
@@ -1172,6 +1175,52 @@ void main() {
       // M was added — A stayed breaking —, and A was asked once.
       expect(repos, ['A', 'M']);
       expect(seeds, ['Break A']);
+    });
+
+    test('reviews a git repo without a manifest: its major release breaks '
+        'nothing', () async {
+      final helm = Directory(path.join(ticketDir.path, 'helm'))..createSync();
+      Directory(path.join(helm.path, '.git')).createSync();
+      final allReleases = <Set<String>>[];
+      final bed = makeCommand(
+        repos: ['A', 'helm'],
+        gitOnly: {'helm'},
+        // The stub picks major for both.
+        increment: 2,
+        addReposBetween:
+            ({required ticketDir, required releases, required ggLog}) async {
+              allReleases.add(releases);
+              return const <String>[];
+            },
+      );
+      when(
+        () => bed.skipCheck.get(
+          repo: any(named: 'repo'),
+          refVersions: any(named: 'refVersions'),
+        ),
+      ).thenAnswer((invocation) async {
+        final refs =
+            invocation.namedArguments[#refVersions] as Map<String, String>;
+        // Nothing passes helm's version on to the repos after it.
+        expect(refs.keys, isNot(contains('helm')));
+        return const PublishSkipDecision(skip: false, reason: 'changed');
+      });
+      await runner(bed.command).run(['review', '--input', ticketDir.path]);
+
+      final prs = verify(
+        () => bed.createPullRequest.get(
+          directory: captureAny(named: 'directory'),
+          ggLog: any(named: 'ggLog'),
+          message: any(named: 'message'),
+          body: any(named: 'body'),
+        ),
+      ).captured;
+      expect(
+        prs.map((dir) => path.basename((dir as Directory).path)),
+        unorderedEquals(['A', 'helm']),
+      );
+      expect(allReleases, isNotEmpty);
+      expect(allReleases.every((r) => !r.contains('helm')), isTrue);
     });
 
     test('reviews once when nothing is missing between', () async {

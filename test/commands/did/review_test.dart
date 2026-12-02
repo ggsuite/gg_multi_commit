@@ -194,5 +194,54 @@ void main() {
 
       expect(messages, contains('✗ The current state was reviewed'));
     });
+
+    test('covers a git repo without a manifest', () async {
+      // helm: a git repo without a manifest, the only repo of the ticket.
+      final helm = Directory(path.join(ticketDir.path, 'helm'))..createSync();
+      Future<void> git(List<String> args) async {
+        final result = await Process.run(
+          'git',
+          args,
+          workingDirectory: helm.path,
+        );
+        expect(result.exitCode, 0, reason: '${result.stderr}');
+      }
+
+      File(path.join(helm.path, 'Chart.yaml')).writeAsStringSync('name: h');
+      // As gg do add writes it into every ticket repo.
+      File(path.join(helm.path, '.gitattributes'))
+          .writeAsStringSync('* text=auto eol=lf');
+      await git(['init', '-q', '-b', 'main']);
+      await git(['config', 'user.email', 'test@example.com']);
+      await git(['config', 'user.name', 'Test']);
+      await git(['add', '.']);
+      await git(['commit', '-q', '-m', 'Initial commit']);
+
+      final list = SortedProcessingList(ggLog: ggLog);
+      final state = TicketState(ggLog: ggLog);
+      final didReview = DidReviewCommand(
+        ggLog: ggLog,
+        sortedProcessingList: list,
+        ticketState: state,
+        didPushCommand: didPushCommand,
+      );
+      await state.writeSuccess(
+        ticketDir: ticketDir,
+        subs: await list.get(directory: ticketDir),
+        key: DidReviewCommand.stateKey,
+      );
+
+      await didReview.get(directory: ticketDir, ggLog: ggLog);
+      expect(messages, contains('✓ The current state was reviewed'));
+
+      // A commit in helm after the review needs a new one.
+      File(path.join(helm.path, 'values.yaml')).writeAsStringSync('a: 1');
+      await git(['add', '.']);
+      await git(['commit', '-q', '-m', 'Change values']);
+      await expectLater(
+        didReview.get(directory: ticketDir, ggLog: ggLog),
+        throwsA(isA<Exception>()),
+      );
+    });
   });
 }

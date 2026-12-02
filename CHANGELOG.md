@@ -5,6 +5,7 @@
 ### Changed
 
 - Upgrade the SDK and the DNA and run migrate_doc_structure.dart
+- Commit and push git repositories without a manifest in tickets
 
 ## 4.13.0 - 2026-11-24
 
