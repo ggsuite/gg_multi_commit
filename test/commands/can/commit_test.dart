@@ -211,6 +211,7 @@ void main() {
               directory: any(named: 'directory'),
               key: any(named: 'key'),
               ggLog: any(named: 'ggLog'),
+              acceptSkipped: any(named: 'acceptSkipped'),
             ),
           ).thenAnswer((invocation) async {
             final dir = invocation.namedArguments[#directory] as Directory;
@@ -240,14 +241,16 @@ void main() {
 
         await runner.run(['commit', '--input', ticketDir.path]);
 
-        final keys = verify(
+        final captured = verify(
           () => ggState.readSuccess(
             directory: any(named: 'directory'),
             key: captureAny(named: 'key'),
             ggLog: any(named: 'ggLog'),
+            acceptSkipped: captureAny(named: 'acceptSkipped'),
           ),
         ).captured;
-        expect(keys, ['canCommit', 'canCommit']);
+        // A success recorded with the checks switched off does not count.
+        expect(captured, ['canCommit', false, 'canCommit', false]);
         expect(
           CanCommitCommand.canCommitStateKey,
           gg.CanCommit(ggLog: ggLog).stateKey,
@@ -269,6 +272,7 @@ void main() {
             directory: any(named: 'directory'),
             key: any(named: 'key'),
             ggLog: any(named: 'ggLog'),
+            acceptSkipped: any(named: 'acceptSkipped'),
           ),
         );
         expect(checked, unorderedEquals(['A', 'B']));
@@ -280,6 +284,7 @@ void main() {
             directory: any(named: 'directory'),
             key: any(named: 'key'),
             ggLog: any(named: 'ggLog'),
+            acceptSkipped: any(named: 'acceptSkipped'),
           ),
         ).thenThrow(Exception('Git automatic EOL conversion is OFF.'));
 

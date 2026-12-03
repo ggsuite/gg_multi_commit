@@ -164,13 +164,16 @@ class CanCommitCommand extends DirCommand<void> {
 
   // ...........................................................................
   /// Whether the checks of [repoDir] passed for the state it is in. A state
-  /// that cannot be read counts as not passed: the checks say why.
+  /// that cannot be read counts as not passed: the checks say why. Neither
+  /// does a state recorded while the checks were switched off: switched on
+  /// again, they run in full and need a slot like any other test run.
   Future<bool> _passedBefore(Directory repoDir) async {
     try {
       return await _ggState.readSuccess(
         directory: repoDir,
         key: canCommitStateKey,
         ggLog: (_) {}, // coverage:ignore-line
+        acceptSkipped: false,
       );
     } catch (_) {
       return false;

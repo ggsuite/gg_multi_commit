@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.14.1 - 2026-12-03
+
+### Changed
+
+- Count checks that were switched off as not passed: switched on again, they wait for a slot like every other test run
+
 ## 4.14.0 - 2026-12-02
 
 ## 4.13.1 - 2026-12-02
