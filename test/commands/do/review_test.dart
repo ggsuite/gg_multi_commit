@@ -346,6 +346,7 @@ void main() {
         '\n'
             'Prepare review',
         'Please run this command inside a ticket folder.',
+        'Or name the ticket with -i <ticket>',
       ]);
     });
 

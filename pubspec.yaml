@@ -1,6 +1,6 @@
 name: gg_multi_commit
 description: "Daily ticket flows of the gg_multi tool family - committing, pushing, reviewing and upgrading dependencies across all repos of a ticket in dependency order."
-version: 4.14.1
+version: 4.14.2
 repository: https://github.com/ggsuite/gg_multi_commit.git
 
 environment:
@@ -14,7 +14,7 @@ dependencies:
   gg_lang: ^0.9.0
   gg_local_package_dependencies: ^4.3.0
   gg_log: ^1.2.0
-  gg_multi_core: ^4.21.0
+  gg_multi_core: ^4.23.0
   gg_one: ^14.4.14
   gg_one_commit: ^2.13.0
   gg_one_core: ^2.22.0
