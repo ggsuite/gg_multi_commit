@@ -55,13 +55,10 @@ class DidPushCommand extends DirCommand<void> {
 
   @override
   Future<void> get({required Directory directory, required GgLog ggLog}) async {
-    final String? ticketPath = WorkspaceUtils.detectTicketPath(
+    final String ticketPath = WorkspaceUtils.requireTicketPath(
       path.absolute(directory.path),
+      ggLog: ggLog,
     );
-    if (ticketPath == null) {
-      ggLog(cAction('Please run this command inside a ticket folder.'));
-      throw Exception(cDetail('Not inside a ticket folder'));
-    }
 
     final ticketDir = Directory(ticketPath);
     final nodes = await _sortedProcessingList.get(
