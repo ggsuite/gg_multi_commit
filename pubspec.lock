@@ -404,11 +404,10 @@ packages:
   gg_one_commit:
     dependency: "direct main"
     description:
-      name: gg_one_commit
-      sha256: "9d9cd7aa256a3f6160f2a31cdee6d6f40b9a7dcaccbc0260851b4de3f4750665"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.13.0"
+      path: "../gg_one_commit"
+      relative: true
+    source: path
+    version: "2.14.0"
   gg_one_core:
     dependency: "direct main"
     description:
