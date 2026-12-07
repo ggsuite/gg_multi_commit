@@ -34,7 +34,7 @@
       "gg_lang": "language detection",
       "gg_args": "command base",
       "gg_status_printer": "progress output",
-      "gg_process": "ggStartProcess: OpenInBrowser starts the browser detached",
+      "gg_process": "ggStartProcess: OpenInBrowser starts the browser detached; GgPlatformDelegate: its operating system",
       "gg_console_colors": "colored output",
       "gg_log": "GgLog",
       "dna_ggsuite": "dev: DNA layer: guides, templates",
