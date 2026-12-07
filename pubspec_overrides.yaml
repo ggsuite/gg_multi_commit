@@ -4,5 +4,7 @@
 # change-refs-to-git-feature-branch and change-refs-to-pub-dev
 # remove it again.
 dependency_overrides:
+  gg_git:
+    path: ../gg_git
   gg_one_commit:
     path: ../gg_one_commit
