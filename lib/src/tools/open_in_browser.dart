@@ -25,7 +25,8 @@ class OpenInBrowser {
   /// [operatingSystem] and [startDetached] replace the platform and the
   /// process start in tests.
   OpenInBrowser({String? operatingSystem, StartDetached? startDetached})
-    : _operatingSystem = operatingSystem ?? Platform.operatingSystem,
+    : _operatingSystem =
+          operatingSystem ?? GgPlatformDelegate.current.operatingSystem,
       _startDetached = startDetached ?? _defaultStartDetached;
 
   final String _operatingSystem;
