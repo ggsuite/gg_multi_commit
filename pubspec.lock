@@ -301,10 +301,10 @@ packages:
     dependency: "direct main"
     description:
       name: gg_git
-      sha256: a0b163eb9d52e3a4942114c5fde840dacaa4f2eabab5c94b9d1c8ee568f7d3c7
+      sha256: a19a47bca1431ef36c0c238d3272e170ab6e2bcc5f788ad0f495eaf2192c996d
       url: "https://pub.dev"
     source: hosted
-    version: "4.10.0"
+    version: "4.10.1"
   gg_hash:
     dependency: transitive
     description:
@@ -405,18 +405,18 @@ packages:
     dependency: "direct main"
     description:
       name: gg_one_commit
-      sha256: "9d9cd7aa256a3f6160f2a31cdee6d6f40b9a7dcaccbc0260851b4de3f4750665"
+      sha256: "3b3e936d032a69c83a99fa1a58cea10bae14ef3d3fa3e867bf79ea04546dcbcd"
       url: "https://pub.dev"
     source: hosted
-    version: "2.13.0"
+    version: "2.14.1"
   gg_one_core:
     dependency: "direct main"
     description:
       name: gg_one_core
-      sha256: "0c38a54d995aba0156879b1cd7548de0d40cd1aca6361cf047095255fe7499ec"
+      sha256: def8ca9b8647dfef52f33b827a030e536387ea29e82ddc436355614ef3cde289
       url: "https://pub.dev"
     source: hosted
-    version: "2.22.0"
+    version: "2.22.1"
   gg_one_do_publish:
     dependency: transitive
     description:

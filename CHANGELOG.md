@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.14.3 - 2026-12-08
+
+### Changed
+
+- Read the operating system of OpenInBrowser from the delegate
+- Name GgPlatformDelegate in index.jsonc
+
 ## 4.14.2 - 2026-12-06
 
 ### Changed
