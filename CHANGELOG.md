@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.14.3 - 2026-12-08
 
 ### Changed
 
