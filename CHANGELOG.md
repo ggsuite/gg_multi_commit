@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.15.0 - 2026-12-17
+
+### Changed
+
+- Fail the review when a repo between stays missing
+- Write the blog post on the strict review
+
 ## 4.14.3 - 2026-12-08
 
 ### Changed

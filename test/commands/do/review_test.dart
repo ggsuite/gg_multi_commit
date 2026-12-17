@@ -127,6 +127,9 @@ void main() {
   late Directory ticketDir;
   final messages = <String>[];
 
+  /// The `strict` of every `addMissingBetween` call.
+  final strictFlags = <bool?>[];
+
   setUpAll(() {
     registerFallbackValue(FakeDirectory());
     registerFallbackValue(FakeNode());
@@ -138,6 +141,7 @@ void main() {
 
   setUp(() {
     messages.clear();
+    strictFlags.clear();
     tempDir = Directory.systemTemp.createTempSync('do_review_ticket_test_');
     ticketsDir = Directory(path.join(tempDir.path, 'tickets'))..createSync();
     ticketDir = Directory(path.join(ticketsDir.path, 'TICKDR'))..createSync();
@@ -272,6 +276,7 @@ void main() {
         addReposBetween: any(named: 'addReposBetween'),
         ggLog: any(named: 'ggLog'),
         breaking: any(named: 'breaking'),
+        strict: any(named: 'strict'),
       ),
     ).thenAnswer((invocation) async {
       final add =
@@ -279,6 +284,7 @@ void main() {
       if (add == null) {
         return const <String>[];
       }
+      strictFlags.add(invocation.namedArguments[#strict] as bool?);
       final releases = invocation.namedArguments[#breaking] as Set<String>;
       final log = invocation.namedArguments[#ggLog] as GgLog;
       log(addingBetweenMessage(releases));
@@ -1121,6 +1127,8 @@ void main() {
       expect(calls, [
         {'A'},
       ]);
+      // A repo left out would stop the publish, so the review stops too.
+      expect(strictFlags, [true]);
       verify(
         () => bed.doPush.exec(
           directory: any(named: 'directory'),
