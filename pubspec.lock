@@ -388,11 +388,10 @@ packages:
   gg_multi_core:
     dependency: "direct main"
     description:
-      name: gg_multi_core
-      sha256: f9088cfc753e87bd4c7db9fca478b5d6171c4a6e6cb95f2511ae927dfc0b0c64
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.23.0"
+      path: "../gg_multi_core"
+      relative: true
+    source: path
+    version: "4.24.0"
   gg_one:
     dependency: "direct main"
     description:
