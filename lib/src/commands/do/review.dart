@@ -334,6 +334,9 @@ class DoReviewCommand extends DirCommand<void> {
   /// repos depending on them; returns whether any was added, which makes the
   /// review run its steps again.
   ///
+  /// Throws when a repo between cannot be added — e.g. its ocean copy cannot
+  /// be refreshed —, as the publish would refuse the ticket without it.
+  ///
   /// A release in [handled] was asked about before: its repos are in the
   /// ticket now, so only a release that turned breaking since — an answer
   /// given for a repo just added — asks again. That is what ends the loop.
@@ -368,6 +371,9 @@ class DoReviewCommand extends DirCommand<void> {
       addReposBetween: addReposBetween,
       ggLog: ggLog,
       breaking: releases,
+      // A repo that stays missing would stop the publish: stop here instead,
+      // before the pull requests are opened.
+      strict: true,
     );
     if (added.isEmpty) {
       return false;

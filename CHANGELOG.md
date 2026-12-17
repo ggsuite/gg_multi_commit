@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Fail the review when a repo between stays missing
+
+do review calls addMissingBetween of gg_multi_core with strict
+
 ## 4.14.3 - 2026-12-08
 
 ### Changed

@@ -106,6 +106,7 @@ MockTicketLocalizer inSyncTicketLocalizer() {
       addReposBetween: any(named: 'addReposBetween'),
       ggLog: any(named: 'ggLog'),
       breaking: any(named: 'breaking'),
+      strict: any(named: 'strict'),
     ),
   ).thenAnswer((_) async => <String>[]);
   return localizer;
