@@ -308,7 +308,10 @@ void main() {
           ),
         );
       await expectLater(
-        () async => await runner.run(['commit', '--input', sampleTicket.path]),
+        () => inFolder(
+          sampleTicket,
+          () => runner.run(['commit', '--input', sampleTicket.path]),
+        ),
         throwsA(
           isA<Exception>().having(
             (e) => rmControls('$e'),

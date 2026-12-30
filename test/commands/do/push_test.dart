@@ -598,10 +598,25 @@ void main() {
     test('skips the push when this state was pushed already', () async {
       final bed = makeCommand(repos: ['A'], wasPushed: true);
 
-      await runner(bed.command).run(['push', '--input', ticketDir.path]);
+      await inFolder(
+        ticketDir,
+        () => runner(bed.command).run(['push', '--input', ticketDir.path]),
+      );
 
       expect(messages, [
         '\n✓ Already pushed. Push again with "gg do push --force".\n',
+      ]);
+
+      // Outside of the ticket folder the command names the ticket.
+      messages.clear();
+      await inFolder(
+        ticketDir.parent,
+        () => runner(bed.command).run(['push', '--input', ticketDir.path]),
+      );
+      final name = path.basename(ticketDir.path);
+      expect(messages, [
+        '\n✓ Already pushed. Push again with '
+            '"gg do push --force -i $name".\n',
       ]);
 
       // Nothing below the check ran — no merge, no upgrade, no push.
@@ -677,17 +692,21 @@ void main() {
         return path.basename(directory.path) != 'A';
       });
 
+      final name = path.basename(ticketDir.path);
       await expectLater(
-        () async =>
-            await runner(bed.command)
-                .run(['push', '--input', ticketDir.path, '--verbose']),
+        () => inFolder(
+          ticketDir.parent,
+          () =>
+              runner(bed.command)
+                  .run(['push', '--input', ticketDir.path, '--verbose']),
+        ),
         throwsA(
           isA<Exception>().having(
             (e) => rmControls(e.toString()),
             'message',
             allOf(
               contains('Uncommitted changes in A'),
-              contains('Please run gg do commit first.'),
+              contains('Please run gg do commit -i $name first.'),
             ),
           ),
         ),
@@ -1151,10 +1170,14 @@ void main() {
           (_) async => ProcessResult(0, 0, 'CHANGELOG.md\npubspec.yaml\n', ''),
         );
 
+        final name = path.basename(ticketDir.path);
         await expectLater(
-          () async =>
-              await runner(bed.command)
-                  .run(['push', '--input', ticketDir.path, '--verbose']),
+          () => inFolder(
+            ticketDir.parent,
+            () =>
+                runner(bed.command)
+                    .run(['push', '--input', ticketDir.path, '--verbose']),
+          ),
           throwsA(
             isA<MergeConflictException>().having(
               (e) => rmControls(e.toString()),
@@ -1165,7 +1188,7 @@ void main() {
                 contains(' - A/pubspec.yaml'),
                 contains(
                   'Please resolve the conflicts. Then execute: '
-                  "gg do commit -m 'Merge main' --no-log",
+                  "gg do commit -m 'Merge main' --no-log -i $name",
                 ),
               ),
             ),

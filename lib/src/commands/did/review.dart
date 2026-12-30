@@ -98,7 +98,9 @@ class DidReviewCommand extends DirCommand<void> {
 
     if (!wasReviewed) {
       throw Exception(
-        cAction('Please run ') + cCmd('gg do review') + cAction('.'),
+        cAction('Please run ') +
+            cCmd(ticketCommand('gg do review', ticketDir: ticketDir)) +
+            cAction('.'),
       );
     }
   }

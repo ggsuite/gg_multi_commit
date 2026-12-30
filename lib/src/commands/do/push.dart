@@ -229,7 +229,10 @@ class DoPushCommand extends DirCommand<void> {
           key: stateKey,
         )) {
       ggLog(
-        cDetail('\n✓ Already pushed. Push again with "gg do push --force".\n'),
+        cDetail(
+          '\n✓ Already pushed. Push again with '
+          '"${ticketCommand('gg do push --force', ticketDir: ticketDir)}".\n',
+        ),
       );
       return;
     }
@@ -256,7 +259,13 @@ class DoPushCommand extends DirCommand<void> {
       message: 'Uncommitted changes?',
       ggLog: ggLog,
       dark: true,
-    ).run(() async => _checkUncommittedChanges(nodes: nodes, ggLog: taskLog));
+    ).run(
+      () async => _checkUncommittedChanges(
+        ticketDir: ticketDir,
+        nodes: nodes,
+        ggLog: taskLog,
+      ),
+    );
 
     // Merge the remote default branch into every feature branch, so the
     // pushed state always contains the current default branch. No repo is
@@ -266,8 +275,12 @@ class DoPushCommand extends DirCommand<void> {
       ggLog: ggLog,
       dark: true,
     ).run(
-      () async =>
-          _mergeMainIntoRepos(nodes: nodes, ggLog: taskLog, errorLog: ggLog),
+      () async => _mergeMainIntoRepos(
+        ticketDir: ticketDir,
+        nodes: nodes,
+        ggLog: taskLog,
+        errorLog: ggLog,
+      ),
     );
 
     // A merged default branch can bring in a new edge between ticket repos.
@@ -484,6 +497,7 @@ class DoPushCommand extends DirCommand<void> {
   // ...........................................................................
   /// Throws when one of the [nodes] has uncommitted changes.
   Future<void> _checkUncommittedChanges({
+    required Directory ticketDir,
     required List<Node> nodes,
     required GgLog ggLog,
   }) async {
@@ -507,7 +521,7 @@ class DoPushCommand extends DirCommand<void> {
       throw Exception(
         cError('Uncommitted changes in ${uncommitted.join(', ')}. ') +
             cAction('Please run ') +
-            cCmd('gg do commit') +
+            cCmd(ticketCommand('gg do commit', ticketDir: ticketDir)) +
             cAction(' first.'),
       );
     }
@@ -520,6 +534,7 @@ class DoPushCommand extends DirCommand<void> {
   /// `main`/`master`); a repo without one has nothing to integrate and is
   /// skipped.
   Future<void> _mergeMainIntoRepos({
+    required Directory ticketDir,
     required List<Node> nodes,
     required GgLog ggLog,
     required GgLog errorLog,
@@ -589,6 +604,7 @@ class DoPushCommand extends DirCommand<void> {
           if (conflicts.isNotEmpty) {
             throw MergeConflictException(
               _mergeConflictReport(
+                ticketDir: ticketDir,
                 repoName: repoName,
                 mainBranch: mainBranch,
                 conflicts: conflicts,
@@ -638,6 +654,7 @@ class DoPushCommand extends DirCommand<void> {
   /// The report a merge conflict aborts the push with: the conflicting files
   /// and the command to continue with after resolving them.
   String _mergeConflictReport({
+    required Directory ticketDir,
     required String repoName,
     required String mainBranch,
     required List<String> conflicts,
@@ -645,7 +662,12 @@ class DoPushCommand extends DirCommand<void> {
     cError('Merging origin/$mainBranch into $repoName produced conflicts:'),
     for (final file in conflicts) cPath(' - $repoName/$file'),
     cAction('Please resolve the conflicts. Then execute: ') +
-        cCmd("gg do commit -m 'Merge $mainBranch' --no-log"),
+        cCmd(
+          ticketCommand(
+            "gg do commit -m 'Merge $mainBranch' --no-log",
+            ticketDir: ticketDir,
+          ),
+        ),
   ].join('\n');
 
   // ...........................................................................

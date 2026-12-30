@@ -87,6 +87,8 @@ Its edges, all of them chosen so a review never fails over a question: **a recor
 
 **The did commands chain**: `did review` runs `did push` first, and `did push` runs `did commit` first. Each step presupposes the previous one, so the most fundamental missing step is what the user is told about, with its own suggestion — uncommitted work reports »Please run gg do commit«, not a misleading »not pushed«/»not reviewed«.
 
+**Commands in messages**: every message that names a command goes through gg_multi_core's `ticketCommand`, which appends `-i <ticket>` when gg runs outside the ticket folder. The suggestions of gg_one's `did commit` / `did push` get it per run as `options[gg.completeCommandOption]`. A new hint has to do the same.
+
 ## Code Standards
 
 - **Line length**: 80 characters maximum.
