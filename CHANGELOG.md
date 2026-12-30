@@ -2,12 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Add a blog post about the ticket in hints
+
 ### Changed
 
 - Name the ticket in hints outside its folder
-
-did commit, did push, did review, do push and do review name
-commands with -i <ticket> when gg runs outside the ticket folder
 
 ## 4.15.0 - 2026-12-17
 
