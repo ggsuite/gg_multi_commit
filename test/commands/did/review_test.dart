@@ -17,6 +17,8 @@ import 'package:path/path.dart' as path;
 import 'package:pubspec_parse/pubspec_parse.dart';
 import 'package:test/test.dart';
 
+import '../../test_helpers.dart';
+
 class MockSortedProcessingList extends Mock implements SortedProcessingList {}
 
 class FakeDirectory extends Fake implements Directory {}
@@ -181,16 +183,26 @@ void main() {
         ),
       ).thenAnswer((_) async => false);
 
-      await expectLater(
-        () async => await runner().run(['review', '--input', ticketDir.path]),
-        throwsA(
-          isA<Exception>().having(
-            (e) => rmControls(e.toString()),
-            'message',
-            contains('Please run gg do review.'),
+      // Outside of the ticket folder the suggestion names the ticket, so
+      // the user can run it right there.
+      for (final (folder, suggestion) in [
+        (ticketDir, 'Please run gg do review.'),
+        (ticketsDir, 'Please run gg do review -i TICKDR.'),
+      ]) {
+        await expectLater(
+          () => inFolder(
+            folder,
+            () => runner().run(['review', '--input', ticketDir.path]),
           ),
-        ),
-      );
+          throwsA(
+            isA<Exception>().having(
+              (e) => rmControls(e.toString()),
+              'message',
+              contains(suggestion),
+            ),
+          ),
+        );
+      }
 
       expect(messages, contains('✗ The current state was reviewed'));
     });

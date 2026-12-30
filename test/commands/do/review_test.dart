@@ -26,6 +26,8 @@ import 'package:pub_semver/pub_semver.dart';
 import 'package:pubspec_parse/pubspec_parse.dart';
 import 'package:test/test.dart';
 
+import '../../test_helpers.dart';
+
 class MockSortedProcessingList extends Mock implements SortedProcessingList {}
 
 class MockCanReviewCommand extends Mock implements CanReviewCommand {}
@@ -440,13 +442,28 @@ void main() {
       () async {
         final bed = makeCommand(wasReviewed: true);
 
-        await runner(bed.command).run(['review', '--input', ticketDir.path]);
+        await inFolder(
+          ticketDir,
+          () => runner(bed.command).run(['review', '--input', ticketDir.path]),
+        );
 
         expect(messages, [
           '\nPrepare review',
           '\n✓ Already reviewed. Review again with '
               '"gg do review --force".\n',
         ]);
+
+        // Outside of the ticket folder the command names the ticket.
+        messages.clear();
+        await inFolder(
+          ticketDir.parent,
+          () => runner(bed.command).run(['review', '--input', ticketDir.path]),
+        );
+        expect(
+          messages.last,
+          '\n✓ Already reviewed. Review again with '
+          '"gg do review --force -i ${path.basename(ticketDir.path)}".\n',
+        );
 
         // Nothing below the check ran — and the flag was not rewritten either.
         verifyNever(
@@ -892,12 +909,17 @@ void main() {
       ).thenThrow(Exception('gh not installed'));
       final bed = makeCommand(createPullRequest: createPullRequest);
 
-      await runner(bed.command).run(['review', '--input', ticketDir.path]);
+      await inFolder(
+        ticketDir.parent,
+        () => runner(bed.command).run(['review', '--input', ticketDir.path]),
+      );
 
+      final name = path.basename(ticketDir.path);
       expect(
         messages.any(
           (m) =>
               m.contains('No pull request for A') &&
+              m.contains('or run "gg do review -i $name" again.') &&
               m.contains('gh not installed'),
         ),
         isTrue,
@@ -1697,12 +1719,20 @@ void main() {
         },
       );
 
-      await runner(bed.command).run(['review', '--input', ticketDir.path]);
+      await inFolder(
+        ticketDir.parent,
+        () => runner(bed.command).run(['review', '--input', ticketDir.path]),
+      );
 
       expect(asked, isEmpty);
       expect(configFile('A').readAsStringSync(), before);
+      final name = path.basename(ticketDir.path);
       expect(
-        messages.any((m) => m.contains('An unfinished publish is in progress')),
+        messages.any(
+          (m) =>
+              m.contains('An unfinished publish is in progress') &&
+              m.contains('Finish it with "gg do publish --continue -i $name".'),
+        ),
         isTrue,
       );
     });

@@ -47,6 +47,11 @@ Future<void> _initSampleRepo(Directory repoDir) async {
 }
 
 // .............................................................................
+/// Runs [body] as if the user had started gg in [folder].
+Future<T> inFolder<T>(Directory folder, Future<T> Function() body) =>
+    IOOverrides.runZoned(body, getCurrentDirectory: () => folder);
+
+// .............................................................................
 /// The repo [name] of the sample ticket in [ticketDir].
 Directory sampleRepo(Directory ticketDir, String name) =>
     Directory(path.join(ticketDir.path, name));

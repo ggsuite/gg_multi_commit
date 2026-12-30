@@ -15,6 +15,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
+import '../../test_helpers.dart';
+
 class MockGgDidPush extends Mock implements gg.DidPush {}
 
 /// A [MockDidCommitCommand] whose check passes.
@@ -125,6 +127,7 @@ void main() {
         () => mockGgDidPush.exec(
           directory: any(named: 'directory'),
           ggLog: any(named: 'ggLog'),
+          options: any(named: 'options'),
         ),
       );
     });
@@ -136,6 +139,7 @@ void main() {
         () => mockGgDidPush.exec(
           directory: any(named: 'directory'),
           ggLog: any(named: 'ggLog'),
+          options: any(named: 'options'),
         ),
       ).thenAnswer((_) async => true);
 
@@ -164,6 +168,7 @@ void main() {
         () => mockGgDidPush.exec(
           directory: any(named: 'directory'),
           ggLog: any(named: 'ggLog'),
+          options: any(named: 'options'),
         ),
       ).thenAnswer((invocation) async {
         final repoDir = invocation.namedArguments[#directory] as Directory;
@@ -189,6 +194,41 @@ void main() {
         messages,
         contains('✗ B was not pushed\nException: Failed did push for B'),
       );
+    });
+
+    group('suggests a command', () {
+      late Directory ticket;
+
+      setUp(() async => ticket = await createSampleTicket(tempDir));
+
+      Future<void> expectSuggestion(Directory folder, String suggestion) =>
+          expectLater(
+            () => inFolder(
+              folder,
+              () => DidPushCommand(
+                ggLog: ggLog,
+                didCommitCommand: stubDidCommit(),
+              ).get(directory: ticket, ggLog: ggLog),
+            ),
+            throwsA(
+              isA<Exception>().having(
+                (e) => rmControls('$e'),
+                'message',
+                contains(suggestion),
+              ),
+            ),
+          );
+
+      test('that names the ticket outside of its folder', () async {
+        await expectSuggestion(ticket.parent, 'Please run gg do push -i TICK.');
+      });
+
+      test('without the ticket inside of its folder', () async {
+        await expectSuggestion(
+          sampleRepo(ticket, 'a'),
+          'Please run gg do push.',
+        );
+      });
     });
   });
 }

@@ -224,7 +224,8 @@ class DoReviewCommand extends DirCommand<void> {
       ggLog(
         cDetail(
           '\n✓ Already reviewed. Review again with '
-          '"gg do review --force".\n',
+          '"${ticketCommand('gg do review --force', ticketDir: ticketDir)}"'
+          '.\n',
         ),
       );
       return;
@@ -437,7 +438,8 @@ class DoReviewCommand extends DirCommand<void> {
         cWarn(
           '⚠️ An unfinished publish is in progress — leaving the publish '
           'configuration untouched. Finish it with '
-          '"gg do publish --continue".',
+          '"${ticketCommand('gg do publish --continue', ticketDir: ticketDir)}"'
+          '.',
         ),
       );
     }
@@ -597,7 +599,8 @@ class DoReviewCommand extends DirCommand<void> {
       ggLog(
         cWarn(
           'No pull request for ${entry.key}. Create it manually, or run '
-          '"gg do review" again. Reason: ${entry.value}',
+          '"${ticketCommand('gg do review', ticketDir: ticketDir)}" again. '
+          'Reason: ${entry.value}',
         ),
       );
     }

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add a blog post about the ticket in hints
+
+### Changed
+
+- Name the ticket in hints outside its folder
+
 ## 4.15.0 - 2026-12-17
 
 ### Changed

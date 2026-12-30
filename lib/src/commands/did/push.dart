@@ -88,7 +88,15 @@ class DidPushCommand extends DirCommand<void> {
         final repoName = path.basename(repoDir.path);
         ggLog('\n${cH1(repoName)}');
         try {
-          await _ggDidPush.exec(directory: repoDir, ggLog: ggLog);
+          await _ggDidPush.exec(
+            directory: repoDir,
+            ggLog: ggLog,
+            // The suggestion names a command of the ticket, not of the repo.
+            options: {
+              gg.completeCommandOption: (String command) =>
+                  ticketCommand(command, ticketDir: ticketDir),
+            },
+          );
         } catch (e) {
           ggLog(
             [

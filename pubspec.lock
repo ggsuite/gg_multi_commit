@@ -388,11 +388,10 @@ packages:
   gg_multi_core:
     dependency: "direct main"
     description:
-      name: gg_multi_core
-      sha256: "0eb6c3fa69403ae2fcee2740d5fa230190dde808966ffeb0ddbff0cdf9ce39ed"
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.25.0"
+      path: "../gg_multi_core"
+      relative: true
+    source: path
+    version: "4.26.0"
   gg_one:
     dependency: "direct main"
     description:
@@ -412,11 +411,10 @@ packages:
   gg_one_core:
     dependency: "direct main"
     description:
-      name: gg_one_core
-      sha256: def8ca9b8647dfef52f33b827a030e536387ea29e82ddc436355614ef3cde289
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.22.1"
+      path: "../gg_one_core"
+      relative: true
+    source: path
+    version: "2.23.0"
   gg_one_do_publish:
     dependency: transitive
     description:
@@ -469,10 +467,10 @@ packages:
     dependency: transitive
     description:
       name: gg_test
-      sha256: "54ef291561f0131c106851a1340d66c11801a66ecb589026a7996001513ac480"
+      sha256: fd678b3c869809c287091915e97217b739ce598ffc5f04bed5f063a821695be7
       url: "https://pub.dev"
     source: hosted
-    version: "3.5.1"
+    version: "3.6.0"
   gg_version:
     dependency: transitive
     description:
